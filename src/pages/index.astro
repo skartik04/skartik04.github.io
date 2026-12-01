@@ -176,6 +176,32 @@ const projects = [
   },
 ];
 
+// ----- news + selected publications -----
+// News: newest first; add one line per update. The homepage shows 5, older ones fold under "Older news".
+// Selected publications: accepted papers only; the rest are on Google Scholar.
+const selectedIds = ["epilepsy-care", "enmf", "seizure-classification", "organoid-dynamics"];
+const selected = selectedIds.map((id) => papers.find((p) => p.id === id)!);
+const venueTag: Record<string, [string, string]> = {
+  "epilepsy-care": ["NeurIPS", "2026"],
+  enmf: ["ICML", "2026"],
+  "seizure-classification": ["ACTN", "2026"],
+  "organoid-dynamics": ["ICASSP", "2026"],
+};
+const venueFull: Record<string, string> = {
+  "epilepsy-care": "Advances in Neural Information Processing Systems (NeurIPS), 2026",
+  enmf: "International Conference on Machine Learning (ICML), 2026",
+  "seizure-classification": "Annals of Clinical and Translational Neurology, 2026",
+  "organoid-dynamics": "IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), 2026",
+};
+const scholar = "https://scholar.google.com/citations?user=AZ0XFh4AAAAJ&hl=en";
+const news = [
+  { date: "Dec 2026", kind: "event", html: `Heading to <strong>NeurIPS 2026</strong> in Atlanta to present <a href="#epilepsy-care">Manana</a>. Say hi if you're there!` },
+  { date: "Nov 2026", kind: "paper", html: `Our video-based seizure classification paper is out in <strong>Annals of Clinical and Translational Neurology</strong>. <a href="https://doi.org/10.1002/acn3.70574">Paper</a>` },
+  { date: "Oct 2026", kind: "preprint", html: `<strong>PANINI-DR</strong>, our multi-agent deep-research harness, is on arXiv. <a href="https://arxiv.org/abs/2610.15208">arXiv</a> · <a href="https://github.com/roychowdhuryresearch/panini-dr">Code</a>` },
+  { date: "Sep 2026", kind: "paper", html: `<strong>Manana</strong> accepted to <strong>NeurIPS 2026</strong>! <a href="https://arxiv.org/abs/2606.31036">arXiv</a> · <a href="https://github.com/roychowdhuryresearch/Manana">Code</a>` },
+  { date: "May 2026", kind: "paper", html: `<strong>eNMF</strong> accepted to <strong>ICML 2026</strong>. <a href="https://openreview.net/forum?id=qhG8ONjZK0">OpenReview</a> · <a href="https://github.com/roychowdhuryresearch/eNMF">Code</a>` },
+];
+
 // Structured data for search engines and AI assistants (schema.org).
 const siteUrl = "https://skartik04.github.io/";
 const personId = `${siteUrl}#person`;
@@ -338,6 +364,80 @@ const personLd = {
     </div>
   </section>
 
+  <!-- featured -->
+  <section class="feature">
+    <span class="feature-kicker">NeurIPS 2026 · Accepted</span>
+    <p class="feature-title">Teaching LLMs to Recommend and Defer in Underrepresented Epilepsy Care</p>
+    <p>LLM decision support that learns local prescribing practice and knows when to defer to a specialist. I'll be presenting it at NeurIPS in Atlanta this December. Come say hi!</p>
+    <p class="feature-links">
+      <a href="https://arxiv.org/abs/2606.31036">Paper</a>
+      <a href="https://github.com/roychowdhuryresearch/Manana">Code</a>
+      <a href="https://roychowdhuryresearch.github.io/MANANA_Project_Page/">Project page</a>
+    </p>
+  </section>
+
+  <!-- news -->
+  <section class="section" id="news">
+    <h2>News</h2>
+    <ul class="news">
+      {news.slice(0, 5).map((item) => (
+        <li><span class="news-date">{item.date}</span><span class="news-text" set:html={item.html} /></li>
+      ))}
+    </ul>
+    {news.length > 5 && (
+      <details class="news-more">
+        <summary>Older news</summary>
+        <ul class="news">
+          {news.slice(5).map((item) => (
+            <li><span class="news-date">{item.date}</span><span class="news-text" set:html={item.html} /></li>
+          ))}
+        </ul>
+      </details>
+    )}
+  </section>
+
+  <!-- selected publications -->
+  <section class="section" id="papers">
+    <h2>Selected Publications</h2>
+    <div class="pub-list">
+      {selected.map((p) => (
+        <article class="pub-item pub-b" id={p.id}>
+          <div class="vcol"><span class="vname">{venueTag[p.id][0]}</span><span class="vyear">{venueTag[p.id][1]}</span></div>
+          <div class="pub-body">
+            <p class="pub-title">{p.title}</p>
+            <p class="pub-authors">
+              {p.authors.map((author, index) => (
+                <>
+                  {index > 0 && ", "}
+                  {author.self ? <strong class="author-self">{author.name}</strong> : author.name}
+                  {author.equal && "*"}
+                </>
+              ))}
+            </p>
+            <p class="pub-venue-full">{venueFull[p.id]}</p>
+            <p class="pub-links">
+              {p.links.map((l) => <a href={l.href}>{l.label}</a>)}
+              <button class="abs-btn" type="button" aria-expanded="false">Summary</button>
+            </p>
+            <p class="pub-summary" hidden>{p.summary}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="equal-note">* denotes equal contribution. Full list on <a href={scholar}>Google Scholar</a>.</p>
+  </section>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>(".abs-btn").forEach((b) =>
+      b.addEventListener("click", () => {
+        const p = b.closest(".pub-body")!.querySelector<HTMLElement>(".pub-summary")!;
+        p.hidden = !p.hidden;
+        b.setAttribute("aria-expanded", String(!p.hidden));
+      }),
+    );
+  </script>
+
+
   <!-- blogs -->
   <section class="section">
     <h2><a class="section-link" href={`${base}blog/`}>Blogs</a></h2>
@@ -351,39 +451,6 @@ const personLd = {
       </article>
     ))}
     <a class="more" href={`${base}blog/`}>All Posts →</a>
-  </section>
-
-  <!-- papers -->
-  <section class="section" id="papers">
-    <h2>Selected Papers</h2>
-    <div class="pub-list">
-      {papers.map((p) => (
-        <article class="pub-item" id={p.id}>
-          <div>
-            <p class="pub-title">{p.title}</p>
-            <p class="pub-venue">{p.venue}</p>
-            <p class="pub-authors">
-              {p.authors.map((author, index) => (
-                <>
-                  {index > 0 && ", "}
-                  {author.self ? <strong class="author-self">{author.name}</strong> : author.name}
-                  {author.equal && "*"}
-                </>
-              ))}
-            </p>
-            <p class="pub-summary">{p.summary}</p>
-            {p.links.length > 0 && (
-              <p class="pub-links">
-                {p.links.map((l) => (
-                  <a href={l.href}>{l.label}</a>
-                ))}
-              </p>
-            )}
-          </div>
-        </article>
-      ))}
-    </div>
-    <p class="equal-note">* denotes equal contribution.</p>
   </section>
 
   <!-- projects -->
@@ -496,7 +563,6 @@ const personLd = {
   .pub-item { padding-bottom: 16px; border-bottom: 1px solid var(--border); scroll-margin-top: 24px; }
   .pub-item:last-child { border-bottom: none; padding-bottom: 0; }
   .pub-title { margin: 0 0 2px; font-weight: 600; font-size: 1.1rem; }
-  .pub-venue { margin: 0 0 2px; color: var(--text-soft); font-size: 0.92rem; }
   .pub-authors { margin: 0 0 12px; color: var(--text-soft); font-size: 0.93rem; line-height: 1.55; }
   .author-self { color: var(--text); font-weight: 700; }
   .pub-summary { margin: 0 0 8px; color: var(--text-soft); font-size: 1rem; line-height: 1.55; }
@@ -530,4 +596,52 @@ const personLd = {
     .hero-photo { justify-self: start; padding-top: 0; }
     .portrait { width: 148px; height: 148px; font-size: 2.6rem; box-shadow: inset 0 0 0 14px var(--bg-card); }
   }
+
+  .news { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .news li { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 12px; font-size: 0.95rem; line-height: 1.55; }
+  .news-date { color: var(--text-faint); font-size: 0.85rem; padding-top: 1px; white-space: nowrap; }
+  .news-text { color: var(--text-soft); }
+  .news-text :global(strong) { color: var(--text-strong); font-weight: 700; }
+  .news-text :global(a) { font-weight: 500; }
+  .news-more { margin-top: 8px; }
+  .news-more > summary { cursor: pointer; color: var(--link); font-weight: 500; font-size: 0.92rem; list-style: none; }
+  .news-more > summary::-webkit-details-marker { display: none; }
+  .news-more > summary::after { content: " ↓"; }
+  .news-more[open] > summary::after { content: " ↑"; }
+  .news-more .news { margin-top: 7px; }
+  .abs-btn { font: inherit; font-weight: 500; font-size: 0.92rem; color: var(--link); background: none; border: none; padding: 0; cursor: pointer; }
+  .abs-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .abs-btn::after { content: " ↓"; font-size: 0.8em; }
+  .abs-btn[aria-expanded="true"]::after { content: " ↑"; }
+  .pub-body .pub-summary { margin: 8px 0 0; }
+  .pub-venue-full { margin: 0 0 6px; color: var(--text-soft); font-size: 0.9rem; font-style: italic; }
+  @media (max-width: 720px) {
+    .news li { grid-template-columns: 1fr; gap: 0; }
+  }
+
+  .pub-b { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
+  .vcol {
+    text-align: right; padding: 2px 14px 0 0;
+    border-right: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .vname { display: block; font-family: "Work Sans", "Inter", system-ui, sans-serif; font-weight: 700; font-size: 1.02rem; line-height: 1.2; color: var(--accent); }
+  .vyear { display: block; margin-top: 2px; color: var(--text-faint); font-size: 0.82rem; }
+  .pub-b .pub-authors { margin-bottom: 2px; }
+  @media (max-width: 720px) {
+    .pub-b { grid-template-columns: 1fr; gap: 4px; }
+    .vcol { text-align: left; border: none; padding: 0; display: flex; gap: 6px; align-items: baseline; }
+  }
+
+  .feature {
+    margin: 6px 0 0; padding: 14px 18px 15px;
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 5%, var(--bg-card));
+  }
+  .feature-kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .feature-title { margin: 3px 0 5px; font-family: "Work Sans", "Inter", system-ui, sans-serif; font-weight: 700; font-size: 1.12rem; line-height: 1.35; color: var(--text-strong); }
+  .feature p { margin: 0; color: var(--text-soft); font-size: 0.95rem; line-height: 1.55; }
+  .feature .feature-links { margin-top: 8px; display: flex; gap: 14px; font-weight: 500; font-size: 0.92rem; }
+
 </style>
