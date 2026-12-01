@@ -419,12 +419,13 @@ const personLd = {
               {p.links.map((l) => <a href={l.href}>{l.label}</a>)}
               <button class="abs-btn" type="button" aria-expanded="false">Summary</button>
             </p>
+            {p.authors.some((a) => a.self && a.equal) && <p class="equal-note in-pub">* Equal contribution.</p>}
             <p class="pub-summary" hidden>{p.summary}</p>
           </div>
         </article>
       ))}
     </div>
-    <p class="equal-note">* denotes equal contribution. Full list on <a href={scholar}>Google Scholar</a>.</p>
+    <p class="equal-note">Full list on <a href={scholar}>Google Scholar</a>.</p>
   </section>
 
   <script>
@@ -569,6 +570,7 @@ const personLd = {
   .pub-links { margin: 0; display: flex; gap: 12px; }
   .pub-links a { font-weight: 500; font-size: 0.92rem; }
   .equal-note { margin: 10px 0 0; color: var(--text-faint); font-size: 0.86rem; }
+  .equal-note.in-pub { margin: 6px 0 0; }
 
   .projects { display: grid; gap: 14px; }
   .project-card {
